@@ -1,6 +1,8 @@
 ## Pipeline for ITS1 amplicon sequence data processing
 
 ```
+# In QIIME2
+
 # import the data. Annoyingly the files need to be gzipped and named forward and reverse.
 qiime tools import --type MultiplexedPairedEndBarcodeInSequence --input-path RAW_DATA/ --output-path multiplexed-seqs.qza
 
