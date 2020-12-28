@@ -24,9 +24,17 @@ python extract_barcodes.py -f ~/Desktop/Joined_Pairs_Seqs/fastqjoin.join.fastq \
 -c barcode_paired_stitched --attempt_read_reorientation --bc1_len 8 --bc2_len 8 \
 --rev_comp_bc2 -m ~/Desktop/MetaPn.txt -o ~/Desktop/extracted_bc_seqs/
 ```
+# Demultiplex sequences
+
+python split_libraries_fastq.py -i ~/Desktop/extracted_bc_seqs/reads.fastq -b ~/Desktop/extracted_bc_seqs/barcodes.fastq -m ~/Desktop/MetaPn.txt --barcode_type 8 -o ~/Desktop/Split_Lib --store_demultiplexed_fastq
 
 
-```
+# Split the sequences into separate files based on samples
+
+python split_sequence_file_on_sample_ids.py \
+-i ~/Desktop/Split_Lib/seqs.fastq -o ~/Desktop/Split_Lib/Sep_Files --file_type fastq
+
+################################################################################
 # In QIIME2
 
 # import the data. Annoyingly the files need to be gzipped and named forward and reverse.
