@@ -23,6 +23,9 @@ python join_paired_ends.py -f ~/Desktop/RAW_DATA/R1.fastq \
 python extract_barcodes.py -f ~/Desktop/Joined_Pairs_Seqs/fastqjoin.join.fastq \ 
 -c barcode_paired_stitched --attempt_read_reorientation --bc1_len 8 --bc2_len 8 \
 --rev_comp_bc2 -m ~/Desktop/MetaPn.txt -o ~/Desktop/extracted_bc_seqs/
+###############################################################################
+# These steps should probably be done in QIIME2, but here's how to do them in 
+# QIIME1. I don't think there's a good way to import it into QIIME2 after this point.
 
 # Demultiplex sequences
 
@@ -35,6 +38,33 @@ python split_sequence_file_on_sample_ids.py \
 
 ################################################################################
 # In QIIME2
+
+# Demultiplex the joined pair data as if it was single end data.
+qiime demux emp-single --i-seqs emp-sing-end.qza \
+--m-barcodes-file MetaPn.tsv --m-barcodes-column BarcodeSequence \
+--o-per-sample-sequences demux-sing.qza \
+--o-error-correction-details demux-details-sing.qza \
+--p-no-golay-error-correction
+
+
+# Trim PCR primers with Cutadapt. Anchor the 5' primer and require the 3' primer
+# We need the 3' primer detection because we are using length-sensitive analysis.
+qiime cutadapt trim-single --i-demultiplexed-sequences demux-sing.qza \
+--p-adapter "^TCWGTCTTCATTGTGAAT...ADCCAAATGACCTAAAG;required" \
+--p-error-rate 0 --output-dir noprim-sing4.qza --verbose \
+ --p-cores 8 --p-discard-untrimmed
+
+
+# Check out what the data that passed the filters now looks like.
+qiime tools extract --output-path . --input-path noprim-sing4.qza/trimmed_sequences.qza 
+cd f8a4ed75-dbc1-448d-8b5b-5c00c78aae5f/data/ # enter the folder called "data" within the automatically generated directory
+gunzip AHAB.St503_13_L001_R1_001.fastq.gz
+head -100000 AHAB.St503_13_L001_R1_001.fastq
+
+
+#################################################################################
+# If, in a fantasy world where we DIDN'T have to use MR DNA data, this is what you would rather do 
+# within QIIME2, from raw multiplexed sequence data.
 
 # import the data. Annoyingly the files need to be gzipped and named forward and reverse.
 qiime tools import --type MultiplexedPairedEndBarcodeInSequence \
