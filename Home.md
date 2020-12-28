@@ -23,7 +23,7 @@ python join_paired_ends.py -f ~/Desktop/RAW_DATA/R1.fastq \
 python extract_barcodes.py -f ~/Desktop/Joined_Pairs_Seqs/fastqjoin.join.fastq \ 
 -c barcode_paired_stitched --attempt_read_reorientation --bc1_len 8 --bc2_len 8 \
 --rev_comp_bc2 -m ~/Desktop/MetaPn.txt -o ~/Desktop/extracted_bc_seqs/
-
+```
 
 
 ```
