@@ -1,4 +1,24 @@
 ## Pipeline for ITS1 amplicon sequence data processing
+```
+# Create a python2.7 environment to work within.
+# You will need to configure the bioconda plus other required channels for the env to get qiime1 package to install.
+# In QIIME1 (just cd into the qiime1/bin directory and run the program files from there. 
+# Install ea-utils to get fastq joining dependencies...
+sudo apt-get install ea-utils
+
+# This sequencing data was created by MR DNA in Texas. It is impossible to run these data as forward and reverse reads, there are a mix
+# of orientations. Therefore running the pipeline through without joining the pairs will create around double the number of representative
+# sequences, that are exact reverse-complements of each other. 
+
+# Join read pairs
+
+python join_paired_ends.py -f ~/Desktop/RAW_DATA/R1.fastq -r ~/Desktop/RAW_DATA/R2.fastq -o ~/Desktop/Joined_Pairs_Seqs
+
+# Extract the barcodes from the reads
+
+python extract_barcodes.py -f ~/Desktop/Joined_Pairs_Seqs/fastqjoin.join.fastq -c barcode_paired_stitched --attempt_read_reorientation --bc1_len 8 --bc2_len 8 --rev_comp_bc2 -m ~/Desktop/MetaPn.txt -o ~/Desktop/extracted_bc_seqs/
+
+
 
 ```
 # In QIIME2
