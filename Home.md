@@ -1,22 +1,28 @@
 ## Pipeline for ITS1 amplicon sequence data processing
 ```
 # Create a python2.7 environment to work within.
-# You will need to configure the bioconda plus other required channels for the env to get qiime1 package to install.
+# You will need to configure the bioconda plus other required channels for the
+# env to get qiime1 package to install.
 # In QIIME1 (just cd into the qiime1/bin directory and run the program files from there. 
 # Install ea-utils to get fastq joining dependencies...
 sudo apt-get install ea-utils
 
-# This sequencing data was created by MR DNA in Texas. It is impossible to run these data as forward and reverse reads, there are a mix
-# of orientations. Therefore running the pipeline through without joining the pairs will create around double the number of representative
-# sequences, that are exact reverse-complements of each other. 
+# This sequencing data was created by MR DNA in Texas. It is impossible to run these data as
+# forward and reverse reads, there are a mix
+# of orientations. Therefore running the pipeline through without joining the pairs will 
+# create around double the number of representative sequences, that are exact 
+# reverse-complements of each other. 
 
 # Join read pairs
 
-python join_paired_ends.py -f ~/Desktop/RAW_DATA/R1.fastq -r ~/Desktop/RAW_DATA/R2.fastq -o ~/Desktop/Joined_Pairs_Seqs
+python join_paired_ends.py -f ~/Desktop/RAW_DATA/R1.fastq \
+ -r ~/Desktop/RAW_DATA/R2.fastq -o ~/Desktop/Joined_Pairs_Seqs
 
 # Extract the barcodes from the reads
 
-python extract_barcodes.py -f ~/Desktop/Joined_Pairs_Seqs/fastqjoin.join.fastq -c barcode_paired_stitched --attempt_read_reorientation --bc1_len 8 --bc2_len 8 --rev_comp_bc2 -m ~/Desktop/MetaPn.txt -o ~/Desktop/extracted_bc_seqs/
+python extract_barcodes.py -f ~/Desktop/Joined_Pairs_Seqs/fastqjoin.join.fastq \ 
+-c barcode_paired_stitched --attempt_read_reorientation --bc1_len 8 --bc2_len 8 \
+--rev_comp_bc2 -m ~/Desktop/MetaPn.txt -o ~/Desktop/extracted_bc_seqs/
 
 
 
@@ -24,10 +30,14 @@ python extract_barcodes.py -f ~/Desktop/Joined_Pairs_Seqs/fastqjoin.join.fastq -
 # In QIIME2
 
 # import the data. Annoyingly the files need to be gzipped and named forward and reverse.
-qiime tools import --type MultiplexedPairedEndBarcodeInSequence --input-path RAW_DATA/ --output-path multiplexed-seqs.qza
+qiime tools import --type MultiplexedPairedEndBarcodeInSequence \
+ --input-path RAW_DATA/ --output-path multiplexed-seqs.qza
 
 # demultiplex on barcode sequence
-qiime cutadapt demux-paired --i-seqs multiplexed-seqs.qza --m-forward-barcodes-file MetaPn.tsv --m-forward-barcodes-column BarcodeSequence --p-error-rate 0 --o-per-sample-sequences demulitplexed-seqs.qza --o-untrimmed-sequences untrimmed.qza --verbose
+qiime cutadapt demux-paired --i-seqs multiplexed-seqs.qza \
+--m-forward-barcodes-file MetaPn.tsv --m-forward-barcodes-column BarcodeSequence \
+--p-error-rate 0 --o-per-sample-sequences demulitplexed-seqs.qza \
+--o-untrimmed-sequences untrimmed.qza --verbose
 
 # create a summary of the data
 qiime demux summarize --i-data demulitplexed-seqs.qza --o-visualization demux-seqs.qzv
@@ -36,9 +46,15 @@ qiime tools view demux-seqs.qzv
 
 # trim the PCR primers. They are *linked* for forward and reverse reads, which are actually in 
 # both orientations in both files of the dataset, because the data i provide are just R1 and R2 files.
-qiime cutadapt trim-paired --i-demultiplexed-sequences demulitplexed-seqs.qza --p-adapter-f ^TCWGTCTTCATTGTGAAT...ADCCAAATGACCTAAAG --p-adapter-r ^CTTTAGGTCATTTGGDT...ATTCACAATGAAGACWGA --p-error-rate 0 --output-dir noprim-seqs2.qza --verbose --p-cores 8
+qiime cutadapt trim-paired --i-demultiplexed-sequences demulitplexed-seqs.qza \
+--p-adapter-f ^TCWGTCTTCATTGTGAAT...ADCCAAATGACCTAAAG \
+--p-adapter-r ^CTTTAGGTCATTTGGDT...ATTCACAATGAAGACWGA \
+--p-error-rate 0 --output-dir noprim-seqs2.qza --verbose --p-cores 8
 
 # Filter out the nested samples since we won't be using this data we decided.
-qiime demux filter-samples --i-demux demulitplexed-seqs.qza --m-metadata-file MetaPn.tsv --p-where "\"sample-id\" IN ('AHAB.St503Nest', 'GOMECC.St14Nest')" --p-exclude-ids --output-dir demux-nonest.qza
+qiime demux filter-samples --i-demux demulitplexed-seqs.qza \
+--m-metadata-file MetaPn.tsv \
+--p-where "\"sample-id\" IN ('AHAB.St503Nest', 'GOMECC.St14Nest')" \
+--p-exclude-ids --output-dir demux-nonest.qza
 ```
 
