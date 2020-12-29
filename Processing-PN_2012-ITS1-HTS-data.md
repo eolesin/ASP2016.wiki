@@ -93,5 +93,23 @@ qiime demux filter-samples --i-demux demulitplexed-seqs.qza \
 --m-metadata-file MetaPn.tsv \
 --p-where "\"sample-id\" IN ('AHAB.St503Nest', 'GOMECC.St14Nest')" \
 --p-exclude-ids --output-dir demux-nonest.qza
+
+###############################################################################################
+# OK let's see if QIIME2 can actually fix the problem we have....
+###############################################################################################
+
+# Try just removing the 3' ends of each sequence and see if we can merge pairs gracefully later.
+# ITSx authors suggest running ITSx with 5' PCR primer still attached...
+
+qiime cutadapt trim-paired --i-demultiplexed-sequences PE_NotPrejoined/demulitplexed-seqs.qza \
+--p-adapter-f AHCCAAATGACCTAAAG$ --p-adapter-r ATTCACAATGAAGACWGA \ # anchoring the primer on f read seems to work well.
+--p-error-rate 0 --output-dir PE_NotPrejoined/ThreePrimOff  \
+--verbose --p-cores 8 --p-minimum-length 75
+
+
+
+
+
 ```
+
 
